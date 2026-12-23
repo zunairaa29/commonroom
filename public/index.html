@@ -1,0 +1,722 @@
+<!doctype html> <!-- Tells the browser this is a modern HTML5 document -->
+<!-- Root element of the page; lang=en tells browsers and screen readers the page is English -->
+<html lang="en">
+<!-- Head section: holds settings and resources that are not shown on the page itself -->
+<head>
+  <!-- Sets the text encoding to UTF-8 so special characters display correctly -->
+  <meta charset="utf-8">
+  <!-- Makes the page scale properly on phones by matching the device width -->
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <!-- The page title shown in the browser tab -->
+  <title>CommonRoom — Campus Study Exchange</title>
+  <!-- Hints the browser to open an early connection to Google Fonts to load fonts faster -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <!-- Same early-connection hint for the Google font files server (crossorigin is needed for fonts) -->
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <!-- Loads the web fonts (IBM Plex Mono, IBM Plex Sans, Newsreader) from Google Fonts; the tag continues over the next lines (font URL, then rel=stylesheet) -->
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&display=swap"
+    rel="stylesheet"
+  >
+  <!-- Loads the app's own stylesheet (styles.css) that controls the page's look -->
+  <link rel="stylesheet" href="/styles.css">
+<!-- End of the head section -->
+</head>
+<!-- Body section: everything visible on the page lives in here -->
+<body>
+  <!-- Top navigation (shown once signed in) -->
+  <!-- Header bar at the top of the site; hidden until the user signs in -->
+  <header id="app-header" class="site-header" hidden>
+    <!-- Inner wrapper that lines up the header contents -->
+    <div class="header-inner">
+      <!-- Brand link (logo + name) that takes the user to the directory view -->
+      <a href="/" class="brand" data-nav="directory">
+        <!-- Start of the small book-shaped logo icon (SVG image), hidden from screen readers -->
+        <svg class="brand-mark" width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <!-- Left half of the book icon drawn as an outline path -->
+          <path d="M4 5.5C4 4.67 4.67 4 5.5 4H12V20H5.5C4.67 20 4 19.33 4 18.5V5.5Z" stroke="currentColor" stroke-width="1.6"/>
+          <!-- Right half of the book icon drawn as an outline path -->
+          <path d="M20 5.5C20 4.67 19.33 4 18.5 4H12V20H18.5C19.33 20 20 19.33 20 18.5V5.5Z" stroke="currentColor" stroke-width="1.6"/>
+        <!-- End of the logo icon -->
+        </svg>
+        <!-- The site name text next to the logo -->
+        <span class="brand-name">CommonRoom</span>
+      <!-- End of the brand link -->
+      </a>
+
+      <!-- Main navigation menu with its three buttons -->
+      <nav class="site-nav" aria-label="Main navigation">
+        <!-- Nav button that opens the Directory view (currently highlighted as active) -->
+        <button type="button" class="nav-link active" data-nav="directory">Directory</button>
+        <!-- Nav button that opens the Requests view -->
+        <button type="button" class="nav-link" data-nav="requests">
+          <!-- Label for the Requests button plus a small counter badge for pending requests (hidden when none) -->
+          Requests <span id="nav-pending-count" class="nav-count" hidden>0</span>
+        <!-- End of the Requests button -->
+        </button>
+        <!-- Nav button that opens the Profile view -->
+        <button type="button" class="nav-link" data-nav="profile">Profile</button>
+      <!-- End of the navigation menu -->
+      </nav>
+
+      <!-- Right side of the header holding the user name and sign-out button -->
+      <div class="header-right">
+        <!-- Empty span where JavaScript writes the signed-in user's name -->
+        <span id="header-user-name" class="header-user"></span>
+        <!-- Button that signs the user out -->
+        <button type="button" id="logout-btn" class="btn-link">Sign out</button>
+      <!-- End of the right side of the header -->
+      </div>
+    <!-- End of the header's inner wrapper -->
+    </div>
+  <!-- End of the header -->
+  </header>
+
+  <!-- Main page content area; each view below is shown or hidden by JavaScript -->
+  <main class="page-container">
+    <!-- Loading placeholder while checking session -->
+    <!-- Loading view shown briefly while the app checks whether the user is already signed in -->
+    <section id="loading-view" class="loading-view">
+      <!-- Loading message text -->
+      <p class="muted">Loading CommonRoom…</p>
+    <!-- End of the loading view -->
+    </section>
+
+    <!-- Signed-out view: calm editorial split -->
+    <!-- Signed-out view (sign in / register screen); hidden until needed -->
+    <section id="auth-view" class="auth-layout" hidden>
+      <!-- Left column: introduction and marketing text -->
+      <div class="auth-intro">
+        <!-- Brand row at the top of the intro -->
+        <div class="auth-brand">
+          <!-- Start of the logo icon (slightly bigger than the header one) -->
+          <svg class="brand-mark" width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <!-- Left half of the book icon -->
+            <path d="M4 5.5C4 4.67 4.67 4 5.5 4H12V20H5.5C4.67 20 4 19.33 4 18.5V5.5Z" stroke="currentColor" stroke-width="1.6"/>
+            <!-- Right half of the book icon -->
+            <path d="M20 5.5C20 4.67 19.33 4 18.5 4H12V20H18.5C19.33 20 20 19.33 20 18.5V5.5Z" stroke="currentColor" stroke-width="1.6"/>
+          <!-- End of the logo icon -->
+          </svg>
+          <!-- Site name text -->
+          <span class="brand-name">CommonRoom</span>
+          <!-- Small tagline under/next to the name -->
+          <span class="auth-eyebrow">Campus Study Exchange</span>
+        <!-- End of the brand row -->
+        </div>
+
+        <!-- Main big heading of the signed-out page -->
+        <h1 class="auth-heading">Find classmates studying the same courses this term.</h1>
+        <!-- Intro paragraph that explains what the app does; it continues over the next lines -->
+        <p class="auth-lead">
+          List the subjects you are taking and the hours you are usually free.
+          Browse students with overlapping schedules, send a study request, and
+          share contact details only once you both accept.
+        </p>
+
+        <!-- Box showing a live summary of the courses currently active -->
+        <div class="bulletin-box">
+          <!-- Header row of the box -->
+          <div class="bulletin-header">
+            <!-- Box title text -->
+            <span>Current board</span>
+            <!-- Placeholder for the stats (e.g. number of students) that JavaScript fills in -->
+            <span id="stats-summary" class="mono-meta">—</span>
+          <!-- End of the box header row -->
+          </div>
+          <!-- List where JavaScript inserts the active subjects -->
+          <ul id="bulletin-subjects" class="bulletin-list">
+            <!-- Default list item shown until the real subjects are loaded -->
+            <li class="muted">Loading active courses…</li>
+          <!-- End of the subjects list -->
+          </ul>
+        <!-- End of the bulletin box -->
+        </div>
+      <!-- End of the intro column -->
+      </div>
+
+      <!-- Right column: the sign in / register panel -->
+      <div class="auth-panel">
+        <!-- Tab bar holding the two tab buttons -->
+        <div class="tab-bar" role="tablist" aria-label="Account access">
+          <!-- Tab button that shows the Sign in form (selected by default) -->
+          <button type="button" class="tab-btn active" role="tab" data-auth-tab="login" aria-selected="true">Sign in</button>
+          <!-- Tab button that shows the Create profile (register) form -->
+          <button type="button" class="tab-btn" role="tab" data-auth-tab="register" aria-selected="false">Create profile</button>
+        <!-- End of the tab bar -->
+        </div>
+
+        <!-- Sign in form -->
+        <!-- Sign-in form; browsers may autofill it -->
+        <form id="login-form" class="auth-form" autocomplete="on">
+          <!-- Wrapper for one form field (label + input) -->
+          <div class="field">
+            <!-- Label for the email input -->
+            <label for="login-email">University email</label>
+            <!-- Email input for signing in; required and must look like an email -->
+            <input id="login-email" name="email" type="email" required placeholder="you@campus.edu">
+          <!-- End of the email field -->
+          </div>
+          <!-- Wrapper for the password field -->
+          <div class="field">
+            <!-- Label for the password input -->
+            <label for="login-password">Password</label>
+            <!-- Password input; typed characters are hidden -->
+            <input id="login-password" name="password" type="password" required placeholder="Enter your password">
+          <!-- End of the password field -->
+          </div>
+          <!-- Hidden paragraph where login error messages will be shown -->
+          <p id="login-error" class="form-error" role="alert" hidden></p>
+          <!-- Submit button that sends the sign-in form -->
+          <button type="submit" class="btn btn-primary btn-block">Sign in</button>
+
+          <!-- Box offering a demo account for trying the app -->
+          <div class="demo-note">
+            <!-- Short explanation text -->
+            <p>Sample account for exploring:</p>
+            <!-- Row showing the demo credentials -->
+            <div class="demo-creds">
+              <!-- Demo email address -->
+              <code>hannah.park@campus.edu</code>
+              <!-- Demo password -->
+              <code>study1234</code>
+              <!-- Button that auto-fills the sign-in form with the demo credentials -->
+              <button type="button" id="fill-demo-btn" class="btn-link">Fill</button>
+            <!-- End of the credentials row -->
+            </div>
+          <!-- End of the demo note box -->
+          </div>
+        <!-- End of the sign-in form -->
+        </form>
+
+        <!-- Registration form -->
+        <!-- Registration form; hidden until the Create profile tab is chosen -->
+        <form id="register-form" class="auth-form" autocomplete="on" hidden>
+          <!-- Wrapper for the name field -->
+          <div class="field">
+            <!-- Label for the name input -->
+            <label for="reg-name">Full name</label>
+            <!-- Text input for the user's full name (required) -->
+            <input id="reg-name" name="name" type="text" required placeholder="e.g. Nadia Patel">
+          <!-- End of the name field -->
+          </div>
+          <!-- Wrapper for the email field -->
+          <div class="field">
+            <!-- Label for the email input -->
+            <label for="reg-email">University email</label>
+            <!-- Email input for registration (required) -->
+            <input id="reg-email" name="email" type="email" required placeholder="you@campus.edu">
+          <!-- End of the email field -->
+          </div>
+          <!-- Row that places two fields side by side -->
+          <div class="field-row">
+            <!-- Wrapper for the major field -->
+            <div class="field">
+              <!-- Label for the major input -->
+              <label for="reg-major">Major</label>
+              <!-- Optional text input for the student's major -->
+              <input id="reg-major" name="major" type="text" placeholder="e.g. Economics">
+            <!-- End of the major field -->
+            </div>
+            <!-- Wrapper for the year field -->
+            <div class="field">
+              <!-- Label for the year dropdown -->
+              <label for="reg-year">Year</label>
+              <!-- Dropdown to choose the study year -->
+              <select id="reg-year" name="year">
+                <!-- Option: Freshman -->
+                <option value="Freshman">Freshman</option>
+                <!-- Option: Sophomore -->
+                <option value="Sophomore">Sophomore</option>
+                <!-- Option: Junior -->
+                <option value="Junior">Junior</option>
+                <!-- Option: Senior -->
+                <option value="Senior">Senior</option>
+                <!-- Option: Graduate -->
+                <option value="Graduate">Graduate</option>
+              <!-- End of the year dropdown -->
+              </select>
+            <!-- End of the year field -->
+            </div>
+          <!-- End of the side-by-side row -->
+          </div>
+          <!-- Wrapper for the password field -->
+          <div class="field">
+            <!-- Label for the password input -->
+            <label for="reg-password">Password</label>
+            <!-- Password input; needs at least 6 characters and is required -->
+            <input id="reg-password" name="password" type="password" minlength="6" required placeholder="At least 6 characters">
+          <!-- End of the password field -->
+          </div>
+          <!-- Hidden paragraph where registration error messages will be shown -->
+          <p id="register-error" class="form-error" role="alert" hidden></p>
+          <!-- Submit button that creates the account -->
+          <button type="submit" class="btn btn-primary btn-block">Create account</button>
+        <!-- End of the registration form -->
+        </form>
+      <!-- End of the right (form) column -->
+      </div>
+    <!-- End of the signed-out view -->
+    </section>
+
+    <!-- View 1: Study Directory -->
+    <!-- Directory view: list of students to browse; hidden until selected -->
+    <section id="directory-view" class="app-view" hidden>
+      <!-- Page header row (title on the left, button on the right) -->
+      <div class="page-head">
+        <!-- Container for the title and subtitle -->
+        <div>
+          <!-- Page title -->
+          <h1 class="page-title">Study Directory</h1>
+          <!-- Subtitle text explaining how results are ordered (JavaScript may update it) -->
+          <p id="directory-subtitle" class="page-subtitle">Students ranked by shared subjects and overlapping hours.</p>
+        <!-- End of the title container -->
+        </div>
+        <!-- Button that takes the user to the profile to edit subjects and hours (&amp; shows as &) -->
+        <button type="button" class="btn btn-secondary" data-nav="profile">Edit my subjects &amp; hours</button>
+      <!-- End of the page header row -->
+      </div>
+
+      <!-- Notice bar shown only if the user hasn't set up subjects or availability yet -->
+      <div id="setup-prompt" class="notice-bar" hidden>
+        <!-- Notice message text -->
+        <span>You haven’t added subjects or availability yet. Add them to get better matches.</span>
+        <!-- Button that takes the user to the profile page -->
+        <button type="button" class="btn-link" data-nav="profile">Complete profile</button>
+      <!-- End of the notice bar -->
+      </div>
+
+      <!-- Layout holding the filter sidebar and the results list -->
+      <div class="directory-layout">
+        <!-- Sidebar containing the search filters -->
+        <aside class="filter-rail" aria-label="Directory filters">
+          <!-- Group for the search filter -->
+          <div class="filter-group">
+            <!-- Label for the search box -->
+            <label for="filter-search" class="filter-label">Search</label>
+            <!-- Search input to find students by name, major or course code -->
+            <input id="filter-search" type="search" placeholder="Name, major, or course code">
+          <!-- End of the search group -->
+          </div>
+
+          <!-- Group for the shared-subject checkbox -->
+          <div class="filter-group">
+            <!-- Row that holds the checkbox and its text -->
+            <label class="checkbox-row">
+              <!-- Checkbox: show only students who share a subject with the user -->
+              <input id="filter-shared-only" type="checkbox">
+              <!-- Text next to the checkbox -->
+              <span>Only students sharing a subject</span>
+            <!-- End of the checkbox row -->
+            </label>
+          <!-- End of the checkbox group -->
+          </div>
+
+          <!-- Group for the subject filter -->
+          <div class="filter-group">
+            <!-- Label for the subject dropdown -->
+            <label for="filter-subject" class="filter-label">Subject</label>
+            <!-- Dropdown to filter by subject; JavaScript adds the subject options -->
+            <select id="filter-subject">
+              <!-- Default option that means no subject filter -->
+              <option value="">All subjects</option>
+            <!-- End of the subject dropdown -->
+            </select>
+          <!-- End of the subject group -->
+          </div>
+
+          <!-- Group for the day-of-week filter -->
+          <div class="filter-group">
+            <!-- Label text for the day buttons -->
+            <span class="filter-label">Available on</span>
+            <!-- Container for the day buttons (chips) -->
+            <div id="filter-days" class="day-chips">
+              <!-- Chip button for any day (no day filter) -->
+              <button type="button" class="chip" data-day="">Any</button>
+              <!-- Chip button for Monday -->
+              <button type="button" class="chip" data-day="Mon">Mon</button>
+              <!-- Chip button for Tuesday -->
+              <button type="button" class="chip" data-day="Tue">Tue</button>
+              <!-- Chip button for Wednesday -->
+              <button type="button" class="chip" data-day="Wed">Wed</button>
+              <!-- Chip button for Thursday -->
+              <button type="button" class="chip" data-day="Thu">Thu</button>
+              <!-- Chip button for Friday -->
+              <button type="button" class="chip" data-day="Fri">Fri</button>
+              <!-- Chip button for Saturday -->
+              <button type="button" class="chip" data-day="Sat">Sat</button>
+              <!-- Chip button for Sunday -->
+              <button type="button" class="chip" data-day="Sun">Sun</button>
+            <!-- End of the day chips container -->
+            </div>
+          <!-- End of the day filter group -->
+          </div>
+
+          <!-- Button that clears all filters -->
+          <button type="button" id="clear-filters-btn" class="btn-link">Reset filters</button>
+        <!-- End of the filter sidebar -->
+        </aside>
+
+        <!-- Main column showing the results -->
+        <div class="directory-main">
+          <!-- Toolbar above the list -->
+          <div class="sheet-toolbar">
+            <!-- Shows how many students match; JavaScript updates the number -->
+            <span id="results-count" class="muted">0 students</span>
+            <!-- Small note saying how the list is sorted -->
+            <span class="muted small">Sorted by shared subjects</span>
+          <!-- End of the toolbar -->
+          </div>
+          <!-- Empty container where JavaScript draws the student cards/rows -->
+          <div id="students-list" class="ledger-sheet"></div>
+        <!-- End of the results column -->
+        </div>
+      <!-- End of the filters + results layout -->
+      </div>
+    <!-- End of the directory view -->
+    </section>
+
+    <!-- View 2: Requests & Partners -->
+    <!-- Requests view: incoming, sent and connected requests; hidden until selected -->
+    <section id="requests-view" class="app-view" hidden>
+      <!-- Page header row -->
+      <div class="page-head">
+        <!-- Container for the title and subtitle -->
+        <div>
+          <!-- Page title -->
+          <h1 class="page-title">Study Requests</h1>
+          <!-- Subtitle text -->
+          <p class="page-subtitle">Respond to invitations and coordinate with accepted study partners.</p>
+        <!-- End of the title container -->
+        </div>
+      <!-- End of the page header row -->
+      </div>
+
+      <!-- Tab bar for the three request categories -->
+      <div class="tab-bar tab-bar-wide" role="tablist" aria-label="Request categories">
+        <!-- Tab button for requests received (selected by default) -->
+        <button type="button" class="tab-btn active" role="tab" data-req-tab="incoming" aria-selected="true">
+          <!-- Button label with a counter badge for incoming requests -->
+          Incoming <span id="tab-incoming-count" class="tab-count">0</span>
+        <!-- End of the Incoming tab button -->
+        </button>
+        <!-- Tab button for requests the user has sent -->
+        <button type="button" class="tab-btn" role="tab" data-req-tab="sent" aria-selected="false">
+          <!-- Button label with a counter badge for sent requests -->
+          Sent <span id="tab-sent-count" class="tab-count">0</span>
+        <!-- End of the Sent tab button -->
+        </button>
+        <!-- Tab button for accepted study partners -->
+        <button type="button" class="tab-btn" role="tab" data-req-tab="partners" aria-selected="false">
+          <!-- Button label with a counter badge for partners -->
+          Connected partners <span id="tab-partners-count" class="tab-count">0</span>
+        <!-- End of the Partners tab button -->
+        </button>
+      <!-- End of the tab bar -->
+      </div>
+
+      <!-- Panel where JavaScript lists incoming requests -->
+      <div id="requests-panel-incoming" class="ledger-sheet"></div>
+      <!-- Panel for sent requests; hidden until its tab is clicked -->
+      <div id="requests-panel-sent" class="ledger-sheet" hidden></div>
+      <!-- Panel for connected partners; hidden until its tab is clicked -->
+      <div id="requests-panel-partners" class="ledger-sheet" hidden></div>
+    <!-- End of the requests view -->
+    </section>
+
+    <!-- View 3: Profile Editor -->
+    <!-- Profile view: where the user edits their details; hidden until selected -->
+    <section id="profile-view" class="app-view" hidden>
+      <!-- Page header row -->
+      <div class="page-head">
+        <!-- Container for the title and subtitle -->
+        <div>
+          <!-- Page title -->
+          <h1 class="page-title">Your Profile</h1>
+          <!-- Subtitle text -->
+          <p class="page-subtitle">Keep your courses and weekly availability current so classmates can find you.</p>
+        <!-- End of the title container -->
+        </div>
+        <!-- Status text (e.g. Saved) that JavaScript fills in; screen readers announce changes politely -->
+        <span id="profile-save-status" class="save-status" aria-live="polite"></span>
+      <!-- End of the page header row -->
+      </div>
+
+      <!-- Profile form; its fields are laid out in sections -->
+      <form id="profile-form" class="profile-layout">
+        <!-- Left section: personal details and availability -->
+        <div class="profile-section">
+          <!-- Section heading for student details -->
+          <h2 class="section-heading">Student details</h2>
+          <!-- Card (white box) holding the detail fields -->
+          <div class="sheet-card">
+            <!-- Row placing two fields side by side -->
+            <div class="field-row">
+              <!-- Wrapper for the name field -->
+              <div class="field">
+                <!-- Label for the name input -->
+                <label for="prof-name">Full name</label>
+                <!-- Name input (required) -->
+                <input id="prof-name" type="text" required>
+              <!-- End of the name field -->
+              </div>
+              <!-- Wrapper for the email field -->
+              <div class="field">
+                <!-- Label for the email input -->
+                <label for="prof-email">University email</label>
+                <!-- Email input; disabled so it can't be edited -->
+                <input id="prof-email" type="email" disabled>
+                <!-- Hint explaining who can see the email -->
+                <span class="field-hint">Only shared with accepted study partners.</span>
+              <!-- End of the email field -->
+              </div>
+            <!-- End of the row -->
+            </div>
+
+            <!-- Row for major and year -->
+            <div class="field-row">
+              <!-- Wrapper for the major field -->
+              <div class="field">
+                <!-- Label for the major input -->
+                <label for="prof-major">Major</label>
+                <!-- Text input for the major -->
+                <input id="prof-major" type="text" placeholder="e.g. Computer Science">
+              <!-- End of the major field -->
+              </div>
+              <!-- Wrapper for the year field -->
+              <div class="field">
+                <!-- Label for the year dropdown -->
+                <label for="prof-year">Year</label>
+                <!-- Dropdown to choose the year -->
+                <select id="prof-year">
+                  <!-- Option: Freshman -->
+                  <option value="Freshman">Freshman</option>
+                  <!-- Option: Sophomore -->
+                  <option value="Sophomore">Sophomore</option>
+                  <!-- Option: Junior -->
+                  <option value="Junior">Junior</option>
+                  <!-- Option: Senior -->
+                  <option value="Senior">Senior</option>
+                  <!-- Option: Graduate -->
+                  <option value="Graduate">Graduate</option>
+                <!-- End of the year dropdown -->
+                </select>
+              <!-- End of the year field -->
+              </div>
+            <!-- End of the row -->
+            </div>
+
+            <!-- Wrapper for the study spot field -->
+            <div class="field">
+              <!-- Label for the study spot input -->
+              <label for="prof-spot">Preferred study spot</label>
+              <!-- Text input for the preferred place to study -->
+              <input id="prof-spot" type="text" placeholder="e.g. Main Library 3rd floor, Union Cafe">
+            <!-- End of the study spot field -->
+            </div>
+
+            <!-- Wrapper for the bio field -->
+            <div class="field">
+              <!-- Label for the bio box -->
+              <label for="prof-bio">Short study note</label>
+              <!-- Multi-line text box for a short note, limited to 320 characters -->
+              <textarea id="prof-bio" rows="3" maxlength="320" placeholder="What are you working on, and how do you prefer to study?"></textarea>
+            <!-- End of the bio field -->
+            </div>
+          <!-- End of the details card -->
+          </div>
+
+          <!-- Section heading for weekly availability -->
+          <h2 class="section-heading section-heading-spaced">Weekly availability</h2>
+          <!-- Hint telling the user to click time blocks -->
+          <p class="section-hint">Click time blocks when you are usually free to meet.</p>
+          <!-- Card wrapping the availability table -->
+          <div class="sheet-card timetable-wrap">
+            <!-- Table that forms the weekly time grid -->
+            <table class="timetable" aria-label="Weekly availability grid">
+              <!-- Table header section -->
+              <thead>
+                <!-- Header row -->
+                <tr>
+                  <!-- Header cell for the time column -->
+                  <th>Time</th>
+                  <!-- Header cell: Monday -->
+                  <th>Mon</th>
+                  <!-- Header cell: Tuesday -->
+                  <th>Tue</th>
+                  <!-- Header cell: Wednesday -->
+                  <th>Wed</th>
+                  <!-- Header cell: Thursday -->
+                  <th>Thu</th>
+                  <!-- Header cell: Friday -->
+                  <th>Fri</th>
+                  <!-- Header cell: Saturday -->
+                  <th>Sat</th>
+                  <!-- Header cell: Sunday -->
+                  <th>Sun</th>
+                <!-- End of the header row -->
+                </tr>
+              <!-- End of the table header section -->
+              </thead>
+              <!-- Table body that JavaScript fills with clickable time slots -->
+              <tbody id="availability-grid"></tbody>
+            <!-- End of the table -->
+            </table>
+          <!-- End of the availability card -->
+          </div>
+        <!-- End of the left section -->
+        </div>
+
+        <!-- Right section: subjects and save button -->
+        <div class="profile-section">
+          <!-- Row with the heading and the counter -->
+          <div class="section-heading-row">
+            <!-- Section heading for subjects -->
+            <h2 class="section-heading">Subjects this term</h2>
+            <!-- Counter showing how many subjects are selected -->
+            <span id="selected-subjects-count" class="mono-meta">0 selected</span>
+          <!-- End of the heading row -->
+          </div>
+          <!-- Card where JavaScript draws the list of subjects to pick -->
+          <div id="subjects-picker" class="sheet-card subjects-picker"></div>
+
+          <!-- Box for adding a new course to the catalog -->
+          <div class="add-subject-box">
+            <!-- Small heading for the box -->
+            <h3 class="mini-heading">Course not listed?</h3>
+            <!-- Hint explaining the purpose of adding a course -->
+            <p class="section-hint">Add a subject to the shared catalog so other students can pick it too.</p>
+            <!-- Container for the add-course inputs -->
+            <div class="add-subject-fields">
+              <!-- Input for the course code (max 16 characters) -->
+              <input id="new-subj-code" type="text" placeholder="Code (e.g. CS 350)" maxlength="16">
+              <!-- Input for the course name (max 80 characters) -->
+              <input id="new-subj-name" type="text" placeholder="Subject name" maxlength="80">
+              <!-- Dropdown to choose the course's department -->
+              <select id="new-subj-dept" aria-label="Department">
+                <!-- Option: Computer Science -->
+                <option value="Computer Science">Computer Science</option>
+                <!-- Option: Mathematics -->
+                <option value="Mathematics">Mathematics</option>
+                <!-- Option: Physics and Sciences (&amp; displays as &) -->
+                <option value="Physics & Sciences">Physics &amp; Sciences</option>
+                <!-- Option: Economics and Business (&amp; displays as &) -->
+                <option value="Economics & Business">Economics &amp; Business</option>
+                <!-- Option: Humanities -->
+                <option value="Humanities">Humanities</option>
+                <!-- Option: General -->
+                <option value="General">General</option>
+              <!-- End of the department dropdown -->
+              </select>
+              <!-- Button that adds the new course -->
+              <button type="button" id="add-subject-btn" class="btn btn-secondary">Add course</button>
+            <!-- End of the add-course inputs -->
+            </div>
+            <!-- Hidden paragraph for success or error feedback when adding a course -->
+            <p id="add-subject-feedback" class="form-feedback" hidden></p>
+          <!-- End of the add-course box -->
+          </div>
+
+          <!-- Area for the save button and errors -->
+          <div class="profile-actions">
+            <!-- Hidden paragraph where profile save errors will appear -->
+            <p id="profile-error" class="form-error" role="alert" hidden></p>
+            <!-- Button that submits the form to save the profile -->
+            <button type="submit" id="save-profile-btn" class="btn btn-primary">Save profile</button>
+          <!-- End of the actions area -->
+          </div>
+        <!-- End of the right section -->
+        </div>
+      <!-- End of the profile form -->
+      </form>
+    <!-- End of the profile view -->
+    </section>
+  <!-- End of the main content area -->
+  </main>
+
+  <!-- Native modal dialog for sending a study request -->
+  <!-- Native dialog (popup) used to compose a study request; closed until opened -->
+  <dialog id="request-dialog" class="modal-dialog">
+    <!-- Form inside the dialog; method=dialog lets it close the popup when submitted -->
+    <form id="request-form" method="dialog" class="modal-inner">
+      <!-- Top part of the popup -->
+      <div class="modal-header">
+        <!-- Container for the title and subtitle -->
+        <div>
+          <!-- Popup title -->
+          <h2 id="modal-title" class="modal-title">Send study request</h2>
+          <!-- Subtitle that JavaScript fills in (e.g. the student's name) -->
+          <p id="modal-subtitle" class="muted small"></p>
+        <!-- End of the title container -->
+        </div>
+        <!-- Close button showing an × symbol -->
+        <button type="button" id="modal-close-btn" class="btn-icon" aria-label="Close dialog">&times;</button>
+      <!-- End of the popup header -->
+      </div>
+
+      <!-- Middle part of the popup holding the inputs -->
+      <div class="modal-body">
+        <!-- Hidden input that stores the id of the student receiving the request -->
+        <input type="hidden" id="req-receiver-id">
+        <!-- Wrapper for the subject field -->
+        <div class="field">
+          <!-- Label for the subject dropdown -->
+          <label for="req-subject-id">Subject</label>
+          <!-- Dropdown (filled by JavaScript) to choose which subject to study -->
+          <select id="req-subject-id" required></select>
+        <!-- End of the subject field -->
+        </div>
+        <!-- Wrapper for the time field -->
+        <div class="field">
+          <!-- Label for the time input, marked optional -->
+          <label for="req-time">Suggested time <span class="optional">(optional)</span></label>
+          <!-- Text input for a suggested study time -->
+          <input id="req-time" type="text" maxlength="80" placeholder="e.g. Wednesday 6:30 PM">
+          <!-- Hint that JavaScript fills in with overlapping free hours -->
+          <span id="modal-overlap-hint" class="field-hint"></span>
+        <!-- End of the time field -->
+        </div>
+        <!-- Wrapper for the message field -->
+        <div class="field">
+          <!-- Label for the message box -->
+          <label for="req-message">Short message</label>
+          <!-- Multi-line message box limited to 400 characters -->
+          <textarea id="req-message" rows="3" maxlength="400" placeholder="Mention the assignment, exam, or library spot you have in mind."></textarea>
+        <!-- End of the message field -->
+        </div>
+        <!-- Hidden paragraph where request errors will appear -->
+        <p id="req-error" class="form-error" role="alert" hidden></p>
+      <!-- End of the popup body -->
+      </div>
+
+      <!-- Bottom part of the popup with buttons -->
+      <div class="modal-footer">
+        <!-- Button that cancels and closes the popup -->
+        <button type="button" id="modal-cancel-btn" class="btn btn-secondary">Cancel</button>
+        <!-- Button that submits and sends the request -->
+        <button type="submit" id="modal-submit-btn" class="btn btn-primary">Send request</button>
+      <!-- End of the popup footer -->
+      </div>
+    <!-- End of the popup form -->
+    </form>
+  <!-- End of the popup dialog -->
+  </dialog>
+
+  <!-- Footer at the bottom of the page -->
+  <footer class="site-footer">
+    <!-- Inner wrapper of the footer -->
+    <div class="footer-inner">
+      <!-- Footer text naming the site -->
+      <span>CommonRoom — Student study directory</span>
+      <!-- Footer text listing the technologies used (&amp; displays as &) -->
+      <span>Node.js · SQLite · Plain HTML, CSS &amp; JS</span>
+    <!-- End of the footer's inner wrapper -->
+    </div>
+  <!-- End of the footer -->
+  </footer>
+
+  <!-- Loads and runs the app's JavaScript file (app.js), which makes the page interactive -->
+  <script src="/app.js"></script>
+<!-- End of the body -->
+</body>
+<!-- End of the HTML document -->
+</html>
