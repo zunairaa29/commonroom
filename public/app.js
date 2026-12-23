@@ -164,6 +164,7 @@ async function api(path, options = {}) {
     const error = new Error(data.error || 'Something went wrong.');
     // Attach the HTTP status code to the error.
     error.status = response.status;
+    error.needsCode = data.needsCode;
     // Throw it so callers can handle it in catch blocks.
     throw error;
   // End of the error branch.
@@ -326,6 +327,7 @@ function setupAuth() {
       }
       // Show the login form only in login mode.
       loginForm.hidden = mode !== 'login';
+      document.getElementById('code-form').hidden = true;
       // Show the register form only in register mode.
       registerForm.hidden = mode !== 'register';
       // Hide any old login error.
@@ -338,13 +340,6 @@ function setupAuth() {
   }
 
   // When the "fill demo" button is clicked...
-  document.getElementById('fill-demo-btn').addEventListener('click', () => {
-    // ...fill in the demo email.
-    document.getElementById('login-email').value = 'hannah.park@campus.edu';
-    // ...and the demo password.
-    document.getElementById('login-password').value = 'study1234';
-  // End of demo click handler.
-  });
 
   // When the login form is submitted...
   loginForm.addEventListener('submit', async (event) => {
@@ -375,6 +370,7 @@ function setupAuth() {
       await enterApp(data.user, 'directory');
     // If login failed...
     } catch (err) {
+      if (err.needsCode) return showCodeForm(document.getElementById('login-email').value.trim());
       // ...show the error message.
       errorEl.textContent = err.message;
       // ...and make the error element visible.
@@ -396,7 +392,7 @@ function setupAuth() {
     // Try to register.
     try {
       // Send the new account details to the server.
-      const data = await api('/api/auth/register', {
+      await api('/api/auth/register', {
         // Use POST to create the account.
         method: 'POST',
         // Convert the details to JSON.
@@ -417,7 +413,7 @@ function setupAuth() {
       });
       // Send newly registered students straight to Profile to pick subjects & hours.
       // Enter the app and open the Profile view.
-      await enterApp(data.user, 'profile');
+      showCodeForm(document.getElementById('reg-email').value.trim());
     // If registration failed...
     } catch (err) {
       // ...show the error message.
@@ -445,6 +441,45 @@ function setupAuth() {
 }
 
 // Called after login/registration to load data and show the first screen.
+let codeEmail = '';
+
+function showCodeForm(email) {
+  codeEmail = email;
+  document.getElementById('login-form').hidden = true;
+  document.getElementById('register-form').hidden = true;
+  document.getElementById('code-form').hidden = false;
+  document.getElementById('code-msg').hidden = true;
+}
+
+async function codeAction(path, body, done) {
+  const msg = document.getElementById('code-msg');
+  msg.hidden = true;
+  try {
+    const data = await api(path, { method: 'POST', body: JSON.stringify(body) });
+    await done(data, msg);
+  } catch (err) {
+    msg.textContent = err.message;
+    msg.hidden = false;
+  }
+}
+
+document.getElementById('code-form').addEventListener('submit', (event) => {
+  event.preventDefault();
+  const code = document.getElementById('code-input').value.trim();
+  codeAction('/api/auth/verify', { email: codeEmail, code }, async (data) => {
+    document.getElementById('code-form').hidden = true;
+    document.getElementById('login-form').hidden = false;
+    await enterApp(data.user, 'profile');
+  });
+});
+
+document.getElementById('resend-btn').addEventListener('click', () => {
+  codeAction('/api/auth/resend', { email: codeEmail }, (data, msg) => {
+    msg.textContent = 'A new code is on its way.';
+    msg.hidden = false;
+  });
+});
+
 async function enterApp(user, initialView = 'directory') {
   // Save the logged-in user in state.
   state.user = user;
@@ -688,7 +723,7 @@ function renderDirectory() {
     // When it is clicked...
     btn.addEventListener('click', () => {
       // ...read the student id stored on the button.
-      const id = Number(btn.dataset.requestStudent);
+      const id = btn.dataset.requestStudent;
       // Find that student in our list.
       const student = state.students.find((s) => s.id === id);
       // If found, open the request dialog for them.
@@ -894,7 +929,7 @@ function setupRequestDialog() {
         // Convert the data to JSON.
         body: JSON.stringify({
           // Who receives the request (number from the hidden field).
-          receiverId: Number(document.getElementById('req-receiver-id').value),
+          receiverId: document.getElementById('req-receiver-id').value,
           // Which subject it is about.
           subjectId: Number(document.getElementById('req-subject-id').value),
           // The suggested meeting time text.
@@ -1253,6 +1288,10 @@ function renderProfileForm() {
   // Fill in the year dropdown (default Freshman).
   document.getElementById('prof-year').value = user.year || 'Freshman';
   // Fill in the favourite study spot.
+  document.getElementById('prof-campus').value = user.campus || '';
+  document.getElementById('prof-department').value = user.department || '';
+  document.getElementById('prof-degree').value = user.degree_program || '';
+  document.getElementById('prof-semester').value = user.semester || '';
   document.getElementById('prof-spot').value = user.study_spot || '';
   // Fill in the bio.
   document.getElementById('prof-bio').value = user.bio || '';
@@ -1514,6 +1553,10 @@ function setupProfileForm() {
           // Year from the dropdown.
           year: document.getElementById('prof-year').value,
           // Favourite study spot.
+          campus: document.getElementById('prof-campus').value,
+          department: document.getElementById('prof-department').value,
+          degree_program: document.getElementById('prof-degree').value,
+          semester: document.getElementById('prof-semester').value,
           study_spot: document.getElementById('prof-spot').value.trim(),
           // Short bio.
           bio: document.getElementById('prof-bio').value.trim(),
