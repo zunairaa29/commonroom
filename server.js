@@ -105,8 +105,11 @@ async function authRoutes(req, res, action) {
     if (password.length < 8) throw fail(400, 'Password must be at least 8 characters.');
     const ok = await q(db.from('allowed_domains').select('domain').eq('domain', email.split('@')[1] || ''));
     if (!ok.length) throw fail(400, 'Use your approved COMSATS student email.');
-    const { error } = await auth.signUp({ email, password, options: { data: { name } } });
+    const { data, error } = await auth.signUp({ email, password, options: { data: { name } } });
     if (error) throw fail(400, error.message);
+    if (data.user) await q(db.from('profiles')
+      .update({ major: text(body.major), year: text(body.year, 20) || 'Freshman' })
+      .eq('id', data.user.id).eq('verification_status', 'pending'));
     return send(res, 200, { needsCode: true });
   }
   if (action === 'verify') {
