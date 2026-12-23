@@ -1246,3 +1246,50 @@ textarea { /* Rules for: textarea */
     flex-direction: column; /* Direction children are laid out: column */
   } /* end of block */
 } /* end of block */
+
+/* ===== Color and decoration ===== */
+:root {
+  --coral: #e8735a;
+  --sun: #f2b84b;
+  --violet: #6c5fc7;
+  --stripe: linear-gradient(90deg, var(--accent), var(--violet), var(--coral), var(--sun));
+}
+
+/* soft color patches in the page corners */
+body {
+  background:
+    radial-gradient(circle at 0% 0%, #6c5fc71f, transparent 35rem),
+    radial-gradient(circle at 100% 20%, #f2b84b2b, transparent 30rem),
+    var(--bg);
+  background-attachment: fixed;
+}
+
+/* rainbow stripe on the header and main boxes */
+.site-header, .auth-panel, .bulletin-box, .sheet-card, .ledger-sheet {
+  border-top: 4px solid transparent;
+  border-image: var(--stripe) 1;
+  border-image-width: 4px 0 0 0;
+}
+
+/* a short hand-drawn style underline under headings */
+.auth-heading::after, .page-title::after {
+  content: "";
+  display: block;
+  width: 72px;
+  height: 6px;
+  margin-top: 10px;
+  border-radius: 6px;
+  background: var(--coral);
+  transform: rotate(-1.5deg);
+}
+
+.btn-primary { background: linear-gradient(120deg, var(--accent), #2f7d6d); }
+.nav-link.active { color: var(--violet); border-color: var(--violet); }
+
+/* avatars take turns in three colors */
+.avatar-initials { background: #e8f0ec; color: var(--accent); }
+article:nth-child(3n+2) .avatar-initials { background: #fdeae5; color: #a8412b; }
+article:nth-child(3n) .avatar-initials { background: #ecebfa; color: #463a9e; }
+
+.student-row:hover, .request-row:hover { background: #fffaf0; }
+.subject-tag.is-shared { background: #fff1d6; border-color: var(--sun); }
