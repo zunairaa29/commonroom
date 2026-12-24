@@ -153,7 +153,7 @@
             <!-- Label for the email input -->
             <label for="login-email">University email</label>
             <!-- Email input for signing in; required and must look like an email -->
-            <input id="login-email" name="email" type="email" required placeholder="you@campus.edu">
+            <input id="login-email" name="email" type="email" required placeholder="you@cuiwah.edu.pk">
           <!-- End of the email field -->
           </div>
           <!-- Wrapper for the password field -->
@@ -170,26 +170,19 @@
           <button type="submit" class="btn btn-primary btn-block">Sign in</button>
 
           <!-- Box offering a demo account for trying the app -->
-          <div class="demo-note">
-            <!-- Short explanation text -->
-            <p>Sample account for exploring:</p>
-            <!-- Row showing the demo credentials -->
-            <div class="demo-creds">
-              <!-- Demo email address -->
-              <code>hannah.park@campus.edu</code>
-              <!-- Demo password -->
-              <code>study1234</code>
-              <!-- Button that auto-fills the sign-in form with the demo credentials -->
-              <button type="button" id="fill-demo-btn" class="btn-link">Fill</button>
-            <!-- End of the credentials row -->
-            </div>
-          <!-- End of the demo note box -->
-          </div>
-        <!-- End of the sign-in form -->
-        </form>
+          </form>
 
         <!-- Registration form -->
         <!-- Registration form; hidden until the Create profile tab is chosen -->
+        <form id="code-form" class="auth-form" hidden>
+          <div class="field">
+            <label for="code-input">Enter the 6-digit code sent to your university email</label>
+            <input id="code-input" inputmode="numeric" autocomplete="one-time-code" maxlength="8" required>
+          </div>
+          <p id="code-msg" class="form-error" role="alert" hidden></p>
+          <button type="submit" class="btn btn-primary btn-block">Verify email</button>
+          <button type="button" id="resend-btn" class="btn-link">Send a new code</button>
+        </form>
         <form id="register-form" class="auth-form" autocomplete="on" hidden>
           <!-- Wrapper for the name field -->
           <div class="field">
@@ -204,7 +197,7 @@
             <!-- Label for the email input -->
             <label for="reg-email">University email</label>
             <!-- Email input for registration (required) -->
-            <input id="reg-email" name="email" type="email" required placeholder="you@campus.edu">
+            <input id="reg-email" name="email" type="email" required placeholder="you@cuiwah.edu.pk">
           <!-- End of the email field -->
           </div>
           <!-- Row that places two fields side by side -->
@@ -244,7 +237,7 @@
             <!-- Label for the password input -->
             <label for="reg-password">Password</label>
             <!-- Password input; needs at least 6 characters and is required -->
-            <input id="reg-password" name="password" type="password" minlength="6" required placeholder="At least 6 characters">
+            <input id="reg-password" name="password" type="password" minlength="8" required placeholder="At least 8 characters">
           <!-- End of the password field -->
           </div>
           <!-- Hidden paragraph where registration error messages will be shown -->
@@ -506,7 +499,13 @@
             </div>
 
             <!-- Wrapper for the study spot field -->
-            <div class="field">
+            <div class="field-row">
+<div class="field"><label for="prof-campus">Campus</label><input id="prof-campus" placeholder="e.g. Wah"></div>
+<div class="field"><label for="prof-department">Department</label><input id="prof-department" placeholder="e.g. Computer Science"></div>
+<div class="field"><label for="prof-degree">Degree program</label><input id="prof-degree" placeholder="e.g. BS Computer Science"></div>
+<div class="field"><label for="prof-semester">Semester</label><input id="prof-semester" type="number" min="1" max="12"></div>
+</div>
+<div class="field">
               <!-- Label for the study spot input -->
               <label for="prof-spot">Preferred study spot</label>
               <!-- Text input for the preferred place to study -->
@@ -668,9 +667,9 @@
         <!-- Wrapper for the time field -->
         <div class="field">
           <!-- Label for the time input, marked optional -->
-          <label for="req-time">Suggested time <span class="optional">(optional)</span></label>
+          <label for="req-time">Suggested time</label>
           <!-- Text input for a suggested study time -->
-          <input id="req-time" type="text" maxlength="80" placeholder="e.g. Wednesday 6:30 PM">
+          <input id="req-time" type="text" maxlength="80" placeholder="e.g. Wednesday 6:30 PM" required>
           <!-- Hint that JavaScript fills in with overlapping free hours -->
           <span id="modal-overlap-hint" class="field-hint"></span>
         <!-- End of the time field -->
@@ -680,7 +679,7 @@
           <!-- Label for the message box -->
           <label for="req-message">Short message</label>
           <!-- Multi-line message box limited to 400 characters -->
-          <textarea id="req-message" rows="3" maxlength="400" placeholder="Mention the assignment, exam, or library spot you have in mind."></textarea>
+          <textarea id="req-message" rows="3" maxlength="400" placeholder="Mention the assignment, exam, or library spot you have in mind." required minlength="20"></textarea>
         <!-- End of the message field -->
         </div>
         <!-- Hidden paragraph where request errors will appear -->
@@ -708,7 +707,7 @@
       <!-- Footer text naming the site -->
       <span>CommonRoom — Student study directory</span>
       <!-- Footer text listing the technologies used (&amp; displays as &) -->
-      <span>Node.js · SQLite · Plain HTML, CSS &amp; JS</span>
+      <span>Node.js · Supabase · Plain HTML, CSS &amp; JS</span>
     <!-- End of the footer's inner wrapper -->
     </div>
   <!-- End of the footer -->
