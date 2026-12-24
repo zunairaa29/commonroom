@@ -95,7 +95,7 @@ async function authRoutes(req, res, action) {
   const body = await readBody(req);
   const email = text(body.email).toLowerCase();
   const password = String(body.password || '');
-  const ip = req.socket.remoteAddress;
+  const ip = req.headers['x-forwarded-for'] || req.socket.remoteAddress;
   const auth = newClient().auth;
 
   if (action === 'register') {
