@@ -1,53 +1,83 @@
-# CommonRoom — University Study Partner Finder
+# CommonRoom
 
-A lightweight web app that helps university students find study partners with shared courses and overlapping weekly availability.
-
-Built with **zero external packages** — just Node.js (built-in `node:http`, `node:sqlite`, `node:crypto`) and plain HTML, CSS, and JavaScript.
+A study partner web app for COMSATS University students. Find classmates who share your subjects and free time, and send them a study request.
 
 ## Features
 
-- **Student accounts & profiles** — Register with university email, set major, year, study note, and preferred campus study spot.
-- **Subjects & availability** — Pick courses grouped by department (or add a new course to the shared catalog) and click blocks on a weekly Mon–Sun timetable.
-- **Study partner directory** — Automatically ranks students by shared courses and overlapping time slots, with search, subject, day, and shared-only filters.
-- **Study requests** — Send a request for a specific subject with a suggested time and short note.
-- **Accept or decline** — Manage incoming requests, cancel pending sent requests, and view connected partners' university emails once accepted.
+- Sign up with an approved university email and verify it with a 6-digit code
+- Study directory with search and filters (subject, day, shared subjects)
+- Send, accept, decline and cancel study requests
+- View accepted study partners and their emails
+- Profile with subjects and weekly free hours
 
-## How to run
+## Safety rules
 
-Requires **Node.js 22.5+** (tested on Node.js v26).
+- Only approved email domains can register
+- A complete profile is required to send requests
+- At most 5 pending requests, and 20 new requests per day
+- One pending request per student
+- 7-day wait after a rejected request
+- Rate limits on login, signup and code entry
+- Row Level Security on the database
 
-```bash
-node server.js
+## Tech stack
+
+HTML, CSS and JavaScript on the frontend, Node.js on the backend, and Supabase (PostgreSQL and Auth) for data and login.
+
+## Setup
+
+1. Install the packages:
+   ```
+   npm install
+   ```
+2. Create a Supabase project. In the SQL Editor, run `supabase/migrations/001_schema.sql`, then `002_subjects.sql`.
+3. Allow your university domain:
+   ```sql
+   insert into allowed_domains values ('cuiwah.edu.pk');
+   ```
+4. In Supabase Authentication:
+   - Turn on **Confirm email**
+   - Set the email OTP length to 6 and expiry to 600 seconds
+   - Set up custom SMTP
+   - Add `{{ .Token }}` to the **Confirm signup** email template
+5. Copy `.env.example` to `.env` and add your values:
+   ```
+   SUPABASE_URL=
+   SUPABASE_SECRET_KEY=
+   ```
+   Never commit `.env`.
+6. Start the app:
+   ```
+   npm start
+   ```
+   Then open http://localhost:3000
+
+## Demo data
+
+After creating and verifying your account:
+
 ```
-
-Then open **http://localhost:3000** in your browser.
-
-On first launch, a SQLite database is created automatically at `data/study.db` and seeded with sample courses, 10 student profiles, and a few sample requests.
-
-Sample account for trying it out:
-- **Email:** `hannah.park@campus.edu`
-- **Password:** `study1234`
-
-(You can also register a brand-new student account directly on the page.)
+node --env-file=.env seed.js your-email@cuiwah.edu.pk
+node --env-file=.env seed.js --remove
+```
 
 ## Project structure
 
-```text
-├── server.js          # HTTP server, sessions, REST API routes, static files
-├── db.js              # SQLite schema, password hashing, and seed data
-├── package.json       # Minimal metadata (zero dependencies)
-├── data/
-│   └── study.db       # SQLite database (auto-created on startup)
-└── public/
-    ├── index.html     # Semantic HTML layout and request modal
-    ├── styles.css     # Custom editorial stylesheet
-    └── app.js         # Plain client-side JS using fetch()
-```
+| Path | Purpose |
+|---|---|
+| `server.js` | API routes and access rules |
+| `supabaseClient.js` | Supabase connection |
+| `public/` | Pages, styles and browser script |
+| `supabase/migrations/` | Database tables, security rules and courses |
+| `seed.js` | Adds or removes demo data |
 
-## Database schema (`data/study.db`)
+## Deployment
 
-- **`users`** — `id`, `name`, `email`, `password_hash`, `major`, `year`, `bio`, `study_spot`, `availability` (JSON array of slots like `Mon-evening`), `created_at`
-- **`subjects`** — `id`, `code`, `name`, `department`
-- **`user_subjects`** — `user_id`, `subject_id` (many-to-many link between students and subjects)
-- **`study_requests`** — `id`, `sender_id`, `receiver_id`, `subject_id`, `proposed_time`, `message`, `status` (`pending` / `accepted` / `rejected`), `created_at`, `updated_at`
-- **`sessions`** — `token`, `user_id`, `created_at`
+Serve the app over HTTPS and set `NODE_ENV=production`.
+
+## Not built yet
+
+- Report and block screens
+- Admin moderation panel
+- Verified badge and profile completion indicator
+- Automated tests
